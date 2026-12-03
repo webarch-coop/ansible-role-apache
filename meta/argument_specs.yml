@@ -40,14 +40,6 @@ argument_specs:
         elements: str
         required: true
         description: A list of Apache conf that should be enabled.
-      apache_dhparam_path:
-        type: str
-        required: true
-        description: The path to the dhparam file.
-      apache_dhparam_size:
-        type: int
-        required: true
-        description: The size for the dhparam.
       apache_disable_dot:
         type: int
         required: false
@@ -429,18 +421,24 @@ argument_specs:
         elements: str
         required: true
         description: A list of packages that are to be present.
+      apache_ssl_cipher_suites:
+        type: list
+        elements: str
+        required: true
+        description: List of SSLCipherSuite configuration.
+      apache_ssl_conf_cmds:
+        type: list
+        elements: str
+        required: true
+        description: List of SSLOpenSSLConfCmd configuration.
+      apache_ssl_protocol:
+        type: str
+        required: true
+        description: The SSLProtocol.
       apache_timeout:
         type: int
         required: true
         description: Apache Timeout value.
-      apache_tls1_2_cipher_suites:
-        type: str
-        required: true
-        description: A list of colon seperate TLSv1.2 ciphers for SSLCipherSuite.
-      apache_tls1_3_cipher_suites:
-        type: str
-        required: true
-        description: A list of colon seperate TLSv1.3 ciphers for SSLCipherSuite.
       apache_ulimit:
         type: int
         required: true

@@ -289,10 +289,6 @@ argument_specs:
         type: dict
         required: false
         description: Results from running the ansible.builtin.stat module.
-      apache_tls1_3:
-        type: bool
-        required: false
-        description: Internal boolean to indicate that Apache is a version greater than or equal to version 2.4.41.
       apache_update_alternatives_query_php:
         type: dict
         required: false

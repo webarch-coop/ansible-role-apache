@@ -11,7 +11,7 @@
 - name: Apache local facts
   block:
 
-    - name: Generate about JC information
+    - name: JC information
       ansible.builtin.command:
         cmd: jc -am --json
       check_mode: false

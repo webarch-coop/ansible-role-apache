@@ -11,6 +11,15 @@
 - name: Apache version checks
   block:
 
+    - name: Check that legacy variables are not defined
+      ansible.builtin.assert:
+        that:
+          - apache_dhparam_path is not ansible.builtin.defined
+          - apache_dhparam_size is not ansible.builtin.defined
+          - apache_tls1_2_cipher_suites is not ansible.builtin.defined
+          - apache_tls1_3_cipher_suites is not ansible.builtin.defined
+        quiet: "{{ 'true' if (ansible_verbosity == 0) else 'false' }}"
+
     - name: Read package facts
       ansible.builtin.package_facts:
         manager: apt
