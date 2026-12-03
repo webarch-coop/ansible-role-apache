@@ -13,7 +13,7 @@
 
     - name: JC information
       ansible.builtin.command:
-        cmd: jc -am --json
+        cmd: jc -am
       check_mode: false
       changed_when: false
       register: apache_jc_about
