@@ -18,25 +18,19 @@ See the [defaults/main.yml](defaults/main.yml) file for the default variables, t
 
 ## Server-Side TLS
 
-The [former Mozilla guide](https://wiki.mozilla.org/Security/Server_Side_TLS) has been migrated to [tlsref.org](https://docs.tlsref.org/server-side-tls.html), see the [Apache 2.4.60, OpenSSL 4.0.1, intermediate config](https://configurator.tlsref.org/#server=apache&amp;version=2.4.60&amp;config=intermediate&amp;openssl=4.0.1&amp;hsts&amp;guideline=6.0), can be achieved with these settings:
+The [former Mozilla guide](https://wiki.mozilla.org/Security/Server_Side_TLS) has been migrated to [tlsref.org](https://docs.tlsref.org/).
+
+On Debian Trixie with [OpenSSL 3.5.9](https://packages.debian.org/trixie/openssl) and the [latest Apache from Sury](https://httpd.apache.org/download.cgi) the [modern config](https://configurator.tlsref.org/#server=apache&amp;version=2.4.71&amp;config=modern&amp;openssl=3.5.9&amp;hsts&amp;guideline=6.0) can be used:
 
 ```yaml
+apache_md_private_keys:
+  - rsa4096
+  - secp384r1
 apache_ssl_cipher_suites:
-  - "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305"
-  - "TLSv1.3 TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
+  - TLSv1.3 TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
 apache_ssl_conf_cmds:
-  - "Curves X25519MLKEM768:X25519:prime256v1:secp384r1"
-apache_ssl_protocol: "-all +TLSv1.2 +TLSv1.3"
-```
-
-And the [Apache 2.4.60, OpenSSL 4.0.1, modern config](https://configurator.tlsref.org/#server=apache&amp;version=2.4.60&amp;config=modern&amp;openssl=4.0.1&amp;hsts&amp;guideline=6.0), can be achieved with these settings:
-
-```yaml
-apache_ssl_cipher_suites:
-  - "TLSv1.3 TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
-apache_ssl_conf_cmds:
-  - "Curves X25519MLKEM768:X25519:prime256v1:secp384r1"
-apache_ssl_protocol: "-all +TLSv1.3"
+  - Curves X25519MLKEM768:X25519:prime256v1:secp384r1
+apache_ssl_protocol: -all +TLSv1.3
 ```
 
 ## Repository

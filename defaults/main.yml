@@ -30,12 +30,23 @@ apache_disable_dot: true
 # conf-available/security.conf file
 apache_server_tokens: OS
 
+# MDCAChallenges, note that tls-alpn-01 (and Protocols acme-tls/1) don't appear
+# to work when Cloudflare is in use but if tls-alpn-01 fails mod_md should fall
+# back to http-01
+apache_md_ca_challenges:
+  - tls-alpn-01
+  - http-01
+apache_md_private_keys:
+  - rsa4096
+  - secp384r1
+apache_md_renew_window: 33%
+
 # https://docs.tlsref.org/server-side-tls.html
 apache_ssl_cipher_suites:
-  - "TLSv1.3 TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256"
+  - TLSv1.3 TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
 apache_ssl_conf_cmds:
-  - "Curves X25519MLKEM768:X25519:prime256v1:secp384r1"
-apache_ssl_protocol: "-all +TLSv1.3"
+  - Curves X25519MLKEM768:X25519:prime256v1:secp384r1
+apache_ssl_protocol: -all +TLSv1.3
 
 apache_localhost_port: 80
 apache_ulimit: 65536
@@ -310,17 +321,6 @@ apache_md_cert_copy:
   #     group: authentik
   #     mode: "0640"
   #   special_time: daily
-# See this issue https://github.com/icing/mod_md/issues/260
-apache_md_private_keys:
-  - rsa3072
-  - secp384r1
-apache_md_renew_window: 33%
-# MDCAChallenges, note that tls-alpn-01 (and Protocols acme-tls/1) don't appear
-# to work when Cloudflare is in use but if tls-alpn-01 fails mod_md should fall
-# back to http-01
-apache_md_ca_challenges:
-  - tls-alpn-01
-  - http-01
 apache_mpm_max_connections_per_child: 10000
 apache_mpm_max_request_workers: 150
 # Generate suggested config for the Icinga role for monitoring mod_md certificates

@@ -58,6 +58,41 @@
       tags:
         - debug
 
+    - name: Check the OpenSSL version
+      ansible.builtin.command:
+        cmd: openssl version
+      check_mode: false
+      changed_when: false
+      register: apache_openssl_version_cmd
+
+    - name: Debug apache_openssl_version_cmd.stdout
+      ansible.builtin.debug:
+        var: apache_openssl_version_cmd
+        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
+      tags:
+        - debug
+
+    - name: Set a fact for the OpenSSL version
+      ansible.builtin.set_fact:
+        apache_openssl_version: >-
+          {{ apache_openssl_version_cmd.stdout
+          | ansible.builtin.regex_replace('^OpenSSL ')
+          | ansible.builtin.regex_replace('[ ].*') }}
+
+    - name: Debug apache_openssl_version
+      ansible.builtin.debug:
+        var: apache_openssl_version
+        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
+      tags:
+        - debug
+
+    - name: Check that apache_openssl_version is a sem ver
+      ansible.builtin.assert:
+        that:
+          # Debian Bullseye had 1.1.1
+          - apache_openssl_version is ansible.builtin.version('1.1.1', 'ge', version_type='semver')
+        quiet: true
+
     # https://httpd.apache.org/security/vulnerabilities_24.html
     - name: Fail if the Apache version is less than 2.4.71 and the Sury repo is enabled or the http2 module is enabled
       ansible.builtin.assert:

@@ -22,7 +22,11 @@
   # <IfModule ssl_module>
   #   SSLUseStapling on
   # </IfModule>
-  MDPrivateKeys {{ apache_md_private_keys | join(' ') }}
+{% if (apache_md_private_keys is ansible.builtin.defined) and (apache_md_private_keys != []) %}
+{%     for apache_md_private_key in apache_md_private_keys %}
+  MDPrivateKeys {{ apache_md_private_key }}
+{%     endfor %}
+{% endif %}
   MDRenewWindow {{ apache_md_renew_window }}
 </IfModule>
 
