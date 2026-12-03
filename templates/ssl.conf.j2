@@ -97,7 +97,7 @@
   # SSLStaplingCache        shmcb:/var/run/ocsp(128000)
 
   # https://httpd.apache.org/docs/2.4/mod/mod_ssl.html#sslopensslconfcmd
-{% if (apache_ssl_openssl_conf_cmds is ansible.builtion.defined) and (apache_ssl_openssl_conf_cmds != []) %}
+{% if (apache_ssl_openssl_conf_cmds is ansible.builtin.defined) and (apache_ssl_openssl_conf_cmds != []) %}
 {%     for apache_ssl_openssl_conf_cmd in apache_ssl_openssl_conf_cmds %}
   SSLOpenSSLConfCmd {{ apache_ssl_openssl_conf_cmd }}
 {%     endfor %}
