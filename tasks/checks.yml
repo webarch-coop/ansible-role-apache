@@ -39,7 +39,7 @@
           Please run this role with the apache_install tag to just install apache2, once apache2 is installed
           this role can be run in check mode.
 
-    - name: Set a fact for the Apache apt package version
+    - name: Set a fact for the Apache apt package version  # noqa: jinja[spacing]
       ansible.builtin.set_fact:
         apache_version: >-
           {% if ansible_facts.ansible_local.a2query.version is defined %}

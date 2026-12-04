@@ -297,6 +297,10 @@ argument_specs:
         type: dict
         required: false
         description: Results from running the ansible.builtin.stat module.
+      apache_systemd_override_file:
+        type: dict
+        required: false
+        description: Results from running the ansible.builtin.stat module.
       apache_update_alternatives_query_php:
         type: dict
         required: false

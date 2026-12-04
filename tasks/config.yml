@@ -194,6 +194,37 @@
       ansible.builtin.include_tasks: cloudflare.yml
       when: ("remoteip" in apache_mods_enabled)
 
+    - name: Directory /etc/systemd/system/apache2.service.d present
+      ansible.builtin.file:
+        path: /etc/systemd/system/apache2.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Apache systemd mod_md configuration in place
+      ansible.builtin.template:
+        src: md_systemd.conf.j2
+        dest: /etc/systemd/system/apache2.service.d/md.conf
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true
+
+    - name: Stat /etc/systemd/system/apache2.service.d/override.conf
+      ansible.builtin.stat:
+        path: /etc/systemd/system/apache2.service.d/override.conf
+      register: apache_systemd_override_file
+
+    - name: Apache /etc/systemd/system/apache2.service.d/override.conf absent, backup present
+      ansible.builtin.command:
+        cmd: "mv /etc/systemd/system/apache2.service.d/override.conf {{ apache_file_backup }}"
+        creates: "{{ apache_file_backup }}"
+        removes: /etc/systemd/system/apache2.service.d/override.conf
+      vars:
+        apache_file_backup: "/etc/systemd/system/apache2.service.d/.{{ ansible_facts.date_time.iso8601_basic_short }}.override.conf.bak"
+      when: apache_systemd_override_file.stst.exists | ansible.builtin.bool
+
     - name: Conditionally provision a Let's Encrypt cert using acmesh role
       block:
 
