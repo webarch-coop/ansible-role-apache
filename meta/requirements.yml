@@ -8,15 +8,15 @@
 #
 # You should have received a copy of the GNU General Public License along with the Webarchitects Apache Ansible role. If not, see <https://www.gnu.org/licenses/>.
 ---
+- name: acmesh
+  src: https://git.coop/webarch/acmesh.git
+  # https://git.coop/webarch/acmesh/-/releases
+  version: 1.7.0  # acmesh
+  scm: git
+
 - name: apt
   src: https://git.coop/webarch/apt.git
   # https://git.coop/webarch/apt/-/releases
   version: 5.1.0  # apt
-  scm: git
-
-- name: systemd
-  src: https://git.coop/webarch/systemd.git
-  # https://git.coop/webarch/systemd/-/releases
-  version: 2.12.4  # systemd
   scm: git
 ...
