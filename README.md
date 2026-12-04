@@ -44,7 +44,7 @@ apache_ssl_cipher_suites:
 apache_ssl_protocol: -all +TLSv1.2 +TLSv1.3
 ```
 
-## Debian Bookworm
+### Debian Bookworm
 
 Using the `6.0` guidelines in December 2026 on Debian Bookworm with [OpenSSL 3.0.22](https://packages.debian.org/bookworm/openssl) and the [latest Apache from Sury](https://httpd.apache.org/download.cgi) currently `2.4.71`, the [modern config](https://configurator.tlsref.org/#server=apache&amp;version=2.4.71&amp;config=modern&amp;openssl=3.0.22&amp;hsts&amp;guideline=6.0) is:
 
