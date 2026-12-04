@@ -13,6 +13,9 @@ apache_user: www-data
 apache_group: www-data
 apache_document_root: /var/www/html
 apache_server_admin: "root@{{ inventory_hostname }}"
+# Apply systemd hardening
+apache_systemd_hardened: true
+# Chroot Apache
 apache_chroot: false
 apache_chroot_dir: "/chroots/{{ apache_user }}"
 apache_suexec: false

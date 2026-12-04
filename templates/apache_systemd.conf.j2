@@ -1,0 +1,40 @@
+# {{ ansible_managed }}
+[Service]
+# Send SIGWINCH for graceful stop
+KillSignal=SIGWINCH
+RemoveIPC=yes
+
+DevicePolicy=closed
+KeyringMode=private
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+# https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#ProtectHome=
+ProtectHome=tmpfs
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=full
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+ProtectProc=invisible
+ProcSubset=pid
+
+ReadWritePaths=-/var/log/apache2
+ReadWritePaths=-/var/cache/apache2/mod_cache_disk
+
+InaccessiblePaths=/boot
+InaccessiblePaths=/root
+InaccessiblePaths=-/etc/sudoers
+InaccessiblePaths=-/etc/sudoers.d
+InaccessiblePaths=-/etc/ssh
+InaccessiblePaths=-/etc/apt
+InaccessiblePaths=-/etc/.git
+InaccessiblePaths=-/etc/.svn
+
+# vim: syntax=systemd{# vim: syntax=jinja2 #}

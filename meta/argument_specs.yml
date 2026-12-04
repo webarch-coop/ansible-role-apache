@@ -380,6 +380,10 @@ argument_specs:
         type: str
         required: true
         description: The SSLProtocol.
+      apache_systemd_hardened:
+        type: bool
+        required: true
+        description: Apply systemd hardening.
       apache_timeout:
         type: int
         required: true

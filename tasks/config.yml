@@ -202,6 +202,28 @@
         group: root
         mode: "0755"
 
+    - name: Apache systemd hardening in place
+      ansible.builtin.template:
+        src: apache_systemd.conf.j2
+        dest: /etc/systemd/system/apache2.service.d/apache.conf
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true
+      when: apache_systemd_hardened | ansible.builtin.bool
+      notify:
+        - Systemd daemon-reload
+        - Restart Apache
+
+    - name: Apache systemd hardening absent
+      ansible.builtin.file:
+        path: /etc/systemd/system/apache2.service.d/apache.conf
+        state: absent
+      when: not apache_systemd_hardened | ansible.builtin.bool
+      notify:
+        - Systemd daemon-reload
+        - Restart Apache
+
     - name: Apache systemd mod_md configuration in place
       ansible.builtin.template:
         src: md_systemd.conf.j2
@@ -210,6 +232,10 @@
         group: root
         mode: "0644"
         backup: true
+      when: ("md" in apache_mods_enabled)
+      notify:
+        - Systemd daemon-reload
+        - Restart Apache
 
     - name: Stat /etc/systemd/system/apache2.service.d/override.conf
       ansible.builtin.stat:

@@ -8,12 +8,23 @@
 #
 # You should have received a copy of the GNU General Public License along with the Webarchitects Apache Ansible role. If not, see <https://www.gnu.org/licenses/>.
 ---
-- name: Restart Apache
-  ansible.builtin.service:
-    name: apache2
-    state: restarted
-  listen: Restart Apache
+- name: Apache handlers
+  block:
+
+    - name: Systemd daemon-reload
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+      listen: Systemd daemon-reload
+
+    - name: Restart Apache
+      ansible.builtin.service:
+        name: apache2
+        state: restarted
+      listen: Restart Apache
+
   when:
     - apache_init is defined
     - apache_init == "systemd"
+  tags:
+    - apache
 ...
