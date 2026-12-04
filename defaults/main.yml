@@ -42,6 +42,7 @@ apache_md_private_keys:
 apache_md_renew_window: 33%
 
 # https://docs.tlsref.org/server-side-tls.html
+# Debian Trixie modern config
 apache_ssl_cipher_suites:
   - TLSv1.3 TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
 apache_ssl_conf_cmds:
