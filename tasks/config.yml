@@ -223,7 +223,7 @@
         removes: /etc/systemd/system/apache2.service.d/override.conf
       vars:
         apache_file_backup: "/etc/systemd/system/apache2.service.d/.{{ ansible_facts.date_time.iso8601_basic_short }}.override.conf.bak"
-      when: apache_systemd_override_file.stst.exists | ansible.builtin.bool
+      when: apache_systemd_override_file.stat.exists | ansible.builtin.bool
 
     - name: Conditionally provision a Let's Encrypt cert using acmesh role
       block:
