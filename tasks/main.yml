@@ -165,6 +165,9 @@
         msg: "{{ apache_configtest.stdout_lines }}"
       when: ("Syntax OK" not in apache_configtest.stderr) or (apache_configtest.rc == 1)
 
+    - name: Flush handlers
+      ansible.builtin.meta: flush_handlers
+
     - name: Verify variables that start with apache_
       ansible.builtin.include_tasks: verify.yml
       when:

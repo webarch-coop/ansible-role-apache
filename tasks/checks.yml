@@ -54,7 +54,8 @@
     - name: "Apache modules enabled for version {{ ansible_facts.ansible_local.a2query.version }}"
       ansible.builtin.debug:
         var: ansible_facts.ansible_local.a2query.modules_enabled
-        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
+        verbosity: >-
+          {% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}1{% else %}2{% endif %}
       tags:
         - debug
 
@@ -68,7 +69,8 @@
     - name: Debug apache_openssl_version_cmd.stdout
       ansible.builtin.debug:
         var: apache_openssl_version_cmd
-        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
+        verbosity: >-
+          {% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}1{% else %}2{% endif %}"
       tags:
         - debug
 
