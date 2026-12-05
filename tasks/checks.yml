@@ -84,7 +84,8 @@
     - name: Debug apache_openssl_version
       ansible.builtin.debug:
         var: apache_openssl_version
-        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
+        verbosity: >-
+          {% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}1{% else %}2{% endif %}
       tags:
         - debug
 
@@ -94,6 +95,8 @@
           # Debian Bullseye had 1.1.1
           - apache_openssl_version is ansible.builtin.version('1.1.1', 'ge', version_type='semver')
         quiet: true
+
+    # TODO Add check for crypto specified and the openssl version
 
     # https://httpd.apache.org/security/vulnerabilities_24.html
     - name: Fail if the Apache version is less than 2.4.71 and the Sury repo is enabled or the http2 module is enabled
