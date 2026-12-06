@@ -70,7 +70,7 @@
       ansible.builtin.debug:
         var: apache_openssl_version_cmd
         verbosity: >-
-          {% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}1{% else %}2{% endif %}"
+          {% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}1{% else %}2{% endif %}
       tags:
         - debug
 

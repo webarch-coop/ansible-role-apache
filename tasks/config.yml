@@ -202,53 +202,32 @@
         group: root
         mode: "0755"
 
-    - name: Apache systemd hardening in place
-      ansible.builtin.template:
-        src: apache_systemd.conf.j2
-        dest: /etc/systemd/system/apache2.service.d/apache.conf
-        owner: root
-        group: root
-        mode: "0644"
-        backup: true
-      when: apache_systemd_hardened | ansible.builtin.bool
-      notify:
-        - Systemd daemon-reload
-        - Restart Apache
-
-    - name: Stat /etc/systemd/system/apache2.service.d/apache.conf
-      ansible.builtin.stat:
-        path: /etc/systemd/system/apache2.service.d/apache.conf
-      register: apache_systemd_apache_file
-
-    - name: Apache systemd hardening absent, backup present
-      ansible.builtin.command:
-        cmd: "mv /etc/systemd/system/apache2.service.d/apache.conf {{ apache_file_backup }}"
-        creates: "{{ apache_file_backup }}"
-        removes: /etc/systemd/system/apache2.service.d/apache.conf
-      vars:
-        apache_file_backup: >-
-          /etc/systemd/system/apache2.service.d/.apache.conf.{{ ansible_facts.date_time.iso8601_basic_short }}.bak~
+    - name: Debug systemd units
+      ansible.builtin.debug:
+        var: apache_systemd_unit
+        verbosity: >-
+          {% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}
+      loop: "{{ apache_systemd_units }}"
+      loop_control:
+        loop_var: systemd_unit
+        label: "{{ systemd_unit.name }}"
       when:
-        - apache_systemd_apache_file.stat.exists | ansible.builtin.bool
-        - not apache_systemd_hardened | ansible.builtin.bool
-      notify:
-        - Systemd daemon-reload
-        - Restart Apache
+        - apache_systemd_units is ansible.builtin.defined
+        - apache_systemd_units != {}
+      tags:
+        - debug
 
-    - name: Stat /etc/systemd/system/apache2.service.d/override.conf
-      ansible.builtin.stat:
-        path: /etc/systemd/system/apache2.service.d/override.conf
-      register: apache_systemd_override_file
-
-    - name: Apache /etc/systemd/system/apache2.service.d/override.conf absent, backup present
-      ansible.builtin.command:
-        cmd: "mv /etc/systemd/system/apache2.service.d/override.conf {{ apache_file_backup }}"
-        creates: "{{ apache_file_backup }}"
-        removes: /etc/systemd/system/apache2.service.d/override.conf
-      vars:
-        apache_file_backup: >-
-          /etc/systemd/system/apache2.service.d/.override.conf.{{ ansible_facts.date_time.iso8601_basic_short }}.bak~
-      when: apache_systemd_override_file.stat.exists | ansible.builtin.bool
+    - name: Include systemd role
+      ansible.builtin.include_role:
+        name: systemd
+        tasks_from: unit_present.yml
+      loop: "{{ apache_systemd_units }}"
+      loop_control:
+        loop_var: systemd_unit
+        label: "{{ systemd_unit.name }}"
+      when:
+        - apache_systemd_units is ansible.builtin.defined
+        - apache_systemd_units != {}
 
     - name: Conditionally provision a Let's Encrypt cert using acmesh role
       block:
