@@ -204,7 +204,7 @@
 
     - name: Debug systemd units
       ansible.builtin.debug:
-        var: apache_systemd_unit
+        var: systemd_unit
         verbosity: >-
           {% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}
       loop: "{{ apache_systemd_units }}"
