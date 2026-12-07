@@ -343,6 +343,7 @@ apache_systemd_units:
             DevicePolicy: closed
             KeyringMode: private
             LockPersonality: 1
+            # NOTE disable MemoryDenyWriteExecute when libapache2-mod-fcgid is installed and mod_fcgid is enabled
             MemoryDenyWriteExecute: 1
             PrivateDevices: 1
             ProtectClock: 1
@@ -398,6 +399,7 @@ apache_systemd_units:
               - -/etc/sudoers.d
               - -/etc/valkey
               - /boot
+              # NOTE comment /dev/shm when libapache2-mod-fcgid is installed and mod_fcgid is enabled
               - /dev/shm
               - /root
     pkgs:
