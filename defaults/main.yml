@@ -328,6 +328,8 @@ apache_mpm_max_request_workers: 150
 # Generate suggested config for the Icinga role for monitoring mod_md certificates
 apache_icinga_check_commands_suggestion: true
 # Systemd hardening
+# ProtectHome can be 'yes', 'no', read-only or tmpfs
+apache_systemd_protect_home: tmpfs
 apache_systemd_units:
   - name: apache2
     files:
@@ -348,7 +350,7 @@ apache_systemd_units:
             PrivateDevices: 1
             ProtectClock: 1
             ProtectControlGroups: 1
-            ProtectHome: tmpfs
+            ProtectHome: "{{ apache_systemd_protect_home }}"
             ProtectHostname: 1
             ProtectKernelLogs: 1
             ProtectKernelModules: 1
@@ -387,8 +389,12 @@ apache_systemd_units:
               - ~memfd_create
             ReadWritePaths:
               - -/etc/apache2/md
-              - -/var/cache/apache2/mod_cache_disk
+              - -/run/apache2
+              - -/run/lock/apache2
+              - -/var/cache/apache2
               - -/var/log/apache2
+              - -/var/run/apache2
+              - -/var/run/lock/apache2
             InaccessiblePaths:
               - -/etc/.git
               - -/etc/.svn

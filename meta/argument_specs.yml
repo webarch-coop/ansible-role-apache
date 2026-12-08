@@ -380,6 +380,19 @@ argument_specs:
         type: str
         required: true
         description: The SSLProtocol.
+      apache_systemd_protect_home:
+        type: str
+        choices:
+          - "1"
+          - "0"
+          - "yes"
+          - "no"
+          - "true"
+          - "false"
+          - "read-only"
+          - "tmpfs"
+        required: true
+        description: Apache systemd ProtectHome value.
       apache_systemd_units:
         type: list
         required: false
