@@ -194,40 +194,9 @@
       ansible.builtin.include_tasks: cloudflare.yml
       when: ("remoteip" in apache_mods_enabled)
 
-    - name: Directory /etc/systemd/system/apache2.service.d present
-      ansible.builtin.file:
-        path: /etc/systemd/system/apache2.service.d
-        state: directory
-        owner: root
-        group: root
-        mode: "0755"
-
-    - name: Debug systemd units
-      ansible.builtin.debug:
-        var: systemd_unit
-        verbosity: >-
-          {% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}
-      loop: "{{ apache_systemd_units }}"
-      loop_control:
-        loop_var: systemd_unit
-        label: "{{ systemd_unit.name }}"
-      when:
-        - apache_systemd_units is ansible.builtin.defined
-        - apache_systemd_units != {}
-      tags:
-        - debug
-
-    - name: Include systemd role
-      ansible.builtin.include_role:
-        name: systemd
-        tasks_from: unit_present.yml
-      loop: "{{ apache_systemd_units }}"
-      loop_control:
-        loop_var: systemd_unit
-        label: "{{ systemd_unit.name }}"
-      when:
-        - apache_systemd_units is ansible.builtin.defined
-        - apache_systemd_units != {}
+    - name: Apply systemd configuration
+      ansible.builtin.include_tasks: cloudflare.yml
+      when: apache_systemd | ansible.builtin.bool
 
     - name: Conditionally provision a Let's Encrypt cert using acmesh role
       block:
