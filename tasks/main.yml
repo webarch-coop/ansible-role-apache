@@ -113,6 +113,16 @@
         backup: true
       notify: Restart Apache
 
+    - name: Apache logrotate config place
+      ansible.builtin.template:
+        src: logrotate.j2
+        dest: /etc/logrotate.d/apache2
+        mode: "0644"
+        owner: root
+        group: root
+        backup: true
+        validate: logrotate -df %s
+
     - name: Include Apache check config tasks
       ansible.builtin.include_tasks: check_config.yml
       tags:
