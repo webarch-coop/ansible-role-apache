@@ -386,10 +386,10 @@ apache_systemd_units:
             #   - tcp:443
             #   - tcp:80
             #   - udp:443
-            SystemCallFilter:
-              - '@system-service'
-              - ~@clock @mount @reboot
-              - ~memfd_create
+            # SystemCallFilter:
+            #   - '@system-service'
+            #   - ~@clock @mount @reboot
+            #   - ~memfd_create
             ReadWritePaths:
               - -/etc/apache2/md
               - -/run/apache2
@@ -409,7 +409,7 @@ apache_systemd_units:
               - -/etc/valkey
               - /boot
               # NOTE comment /dev/shm when libapache2-mod-fcgid is installed and mod_fcgid is enabled
-              - /dev/shm
+              # - /dev/shm
               - /root
     pkgs:
       - apache2
