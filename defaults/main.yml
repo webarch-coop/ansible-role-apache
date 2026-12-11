@@ -369,6 +369,7 @@ apache_systemd_units:
             ExecPaths:
               - -/bin/bash
               - -/bin/sh
+              - -/usr/bin/htcacheclean
               - -/usr/bin/id
               - -/usr/bin/rm
               - -/usr/lib
@@ -407,7 +408,7 @@ apache_systemd_units:
               - -/etc/valkey
               - /boot
               # NOTE comment /dev/shm when libapache2-mod-fcgid is installed and mod_fcgid is enabled
-              # - /dev/shm
+              - /dev/shm
               - /root
     pkgs:
       - apache2
