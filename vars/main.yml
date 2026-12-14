@@ -93,13 +93,18 @@ apache_pkgs_sury:
       - apache2-suexec-custom
       - apache2-suexec-pristine
       - apache2-utils
+      - brotli
       - libapr1
+      - libapr1t64
       - libaprutil1
       - libaprutil1-dbd-mysql
       - libaprutil1-dbd-odbc
       - libaprutil1-dbd-pgsql
       - libaprutil1-dbd-sqlite3
       - libaprutil1-ldap
+      - libaprutil1t64
+      - libbrotli1
+      - python3-brotli
   - name: resolute
     pkg:
       - apache2
@@ -109,7 +114,16 @@ apache_pkgs_sury:
       - apache2-suexec-custom
       - apache2-suexec-pristine
       - apache2-utils
+      - brotli
       - libapr1t64
+      - libaprutil1-dbd-mysql
+      - libaprutil1-dbd-odbc
+      - libaprutil1-dbd-pgsql
+      - libaprutil1-dbd-sqlite3
+      - libaprutil1-ldap
+      - libaprutil1t64
+      - libbrotli1
+      - python3-brotli
   - name: trixie
     pkg:
       - apache2

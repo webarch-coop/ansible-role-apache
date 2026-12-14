@@ -20,7 +20,7 @@ distros=(bookworm noble resolute trixie)
 echo "apache_pkgs_sury:"
 for distro in "${distros[@]}"; do
   # shellcheck disable=SC2016 disable=SC2086
-  packages="$(wget -q https://packages.sury.org/apache2/dists/${distro}/main/binary-amd64/Packages.gz -O - | gunzip - | grep -e '^Package' | grep -ve '-dbgsym$' -e '-dbg$' -e '-dev$' | sed 's/^Package: /      - /' | sort )"
+  packages="$(wget -q https://packages.sury.org/apache2/dists/${distro}/main/binary-amd64/Packages.gz -O - | gunzip - | grep -e '^Package' | grep -ve '-dbgsym$' -e '-dbg$' -e '-dev$' -e '^Package-Type' | sed 's/^Package: /      - /' | sort )"
   echo "  - name: ${distro}"
   echo "    pkg:"
   echo "${packages}"
