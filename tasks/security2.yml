@@ -11,14 +11,126 @@
 - name: Install mod_security
   block:
 
-    - name: Apache mod_security package present
+    # - name: Apache mod_security package present
+    #   ansible.builtin.apt:
+    #     pkg:
+    #       # - libapache2-mod-security2
+    #     state: present
+    #   notify: Restart Apache
+
+    - name: Requirements present
       ansible.builtin.apt:
         pkg:
-          - libapache2-mod-security2
+          - apache2-dev
+          - apache2-ssl-dev
+          - git
+          - libcurl4-openssl-dev
+          - libjansson-dev
         state: present
-      notify: Restart Apache
+
+    - name: Find the latest version of mod_security2
+      block:
+
+        - name: Get the JSON releases
+          ansible.builtin.uri:
+            url: https://api.github.com/repos/owasp-modsecurity/ModSecurity/releases
+            method: GET
+            status_code: 200
+            follow_redirects: none
+          check_mode: false
+          changed_when: false
+          register: apache_security2_releases
+
+        - name: Debug apache_security2_releases.json
+          ansible.builtin.debug:
+            var: apache_security2_releases.json
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+          tags:
+            - debug
+
+        - name: Debug apache_security2_releases.json | community.general.json_query('[].name')
+          ansible.builtin.debug:
+            msg: >-
+              {{ apache_security2_releases.json
+              | community.general.json_query('[].name') }}
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+          tags:
+            - debug
+
+        - name: Debug apache_security2_releases.json | community.general.json_query('[].name') | ansible.builtin.map('ansible.builtin.regex_replace', '^v')
+          ansible.builtin.debug:
+            msg: >-
+              {{ apache_security2_releases.json
+              | community.general.json_query('[].name')
+              | ansible.builtin.map('ansible.builtin.regex_replace', '^v') }}
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+          tags:
+            - debug
+
+        - name: >-
+            Debug apache_security2_releases.json | community.general.json_query('[].name') | ansible.builtin.map('ansible.builtin.regex_replace', '^v')
+            | community.general.version_sort
+          ansible.builtin.debug:
+            msg: >-
+              {{ apache_security2_releases.json
+              | community.general.json_query('[].name')
+              | ansible.builtin.map('ansible.builtin.regex_replace', '^v')
+              | community.general.version_sort }}
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+          tags:
+            - debug
+
+        - name: >-
+            Debug apache_security2_releases.json | community.general.json_query('[].name') | ansible.builtin.map('ansible.builtin.regex_replace', '^v')
+            | community.general.version_sort | ansible.builtin.select('ansible.builtin.regex', '^2[.]')
+          ansible.builtin.debug:
+            msg: >-
+              {{ apache_security2_releases.json
+              | community.general.json_query('[].name')
+              | ansible.builtin.map('ansible.builtin.regex_replace', '^v')
+              | community.general.version_sort
+              | ansible.builtin.select('ansible.builtin.regex', '^2[.]') }}
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+          tags:
+            - debug
+
+        - name: Set a fact for the 2.x version of mod_security2 available
+          ansible.builtin.set_fact:
+            apache_security2_versions: >-
+              {{ apache_security2_releases.json
+              | community.general.json_query('[].name')
+              | ansible.builtin.map('ansible.builtin.regex_replace', '^v')
+              | community.general.version_sort
+              | ansible.builtin.select('ansible.builtin.regex', '^2[.]') }}
+
+        - name: Debug apache_security2_versions
+          ansible.builtin.debug:
+            var: apache_security2_versions
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}1{% else %}2{% endif %}"
+          tags:
+            - debug
+
+        - name: Set a fact for the latest 2.x version of mod_security2
+          ansible.builtin.set_fact:
+            apache_security2_latest: "{{ apache_security2_versions | ansible.builtin.last }}"
+
+        - name: Debug apache_security2_latest
+          ansible.builtin.debug:
+            var: apache_security2_latest
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}1{% else %}2{% endif %}"
+          tags:
+            - debug
+
+        - name: Check that apache_security2_latest is a semver
+          ansible.builtin.assert:
+            that:
+              - apache_security2_latest is ansible.builtin.version('2.0.0', '>')
+            quiet: "{{ 'true' if (ansible_verbosity == 0) else 'false' }}"
+
+      when: apache_security2_version == "latest"
 
   tags:
     - apache
     - apache_install
+    - apache_security2
 ...

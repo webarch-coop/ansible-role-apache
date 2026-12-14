@@ -260,6 +260,19 @@ argument_specs:
         type: dict
         required: false
         description: Internal dictionary for the result from running ps to check init system.
+      apache_security2_releases:
+        type: dict
+        required: false
+        description: Results from running the ansible.builtin.uri module.
+      apache_security2_version:
+        type: str
+        required: false
+        description: The latest version of Apache mod_security2.
+      apache_security2_versions:
+        type: list
+        elements: str
+        required: false
+        description: The list of the versions of Apache mod_security2.
       apache_sites_available_paths:
         type: dict
         required: false

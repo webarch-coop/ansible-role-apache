@@ -54,6 +54,9 @@ apache_localhost_port: 80
 apache_ulimit: 65536
 apache_a2query: /usr/sbin/a2query
 
+# https://github.com/owasp-modsecurity/ModSecurity/releases
+apache_security2_version: latest
+
 # Enable or disable the packages.sury.org Apache repo
 apache_sury: true
 # The debsuryorg-archive-keyring package should be present when apache_sury is true

@@ -318,6 +318,10 @@ argument_specs:
             elements: str
             required: true
             description: Apt packages.
+      apache_security2_version:
+        type: str
+        required: false
+        description: The version of mod_security2 to install, use latest for the latest version.
       apache_server_admin:
         type: str
         required: true
