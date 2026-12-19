@@ -11,7 +11,7 @@
 - name: acmesh
   src: https://git.coop/webarch/acmesh.git
   # https://git.coop/webarch/acmesh/-/releases
-  version: 1.7.0  # acmesh
+  version: 1.8.0  # acmesh
   scm: git
 
 - name: apt

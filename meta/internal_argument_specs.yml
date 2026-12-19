@@ -260,6 +260,10 @@ argument_specs:
         type: dict
         required: false
         description: Internal dictionary for the result from running ps to check init system.
+      apache_security2_latest:
+        type: str
+        required: false
+        description: The latest v2 version of ModSecurity.
       apache_security2_releases:
         type: dict
         required: false
