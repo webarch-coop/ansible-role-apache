@@ -317,6 +317,9 @@
       when:
         - apache_pkg_absent is defined
         - apache_pkg_absent != []
+        - >-
+          (ansible_facts.ansible_local.dpkg.installed is not ansible.builtin.defined) or
+          (ansible_facts.ansible_local.dpkg.installed | ansible.builtin.difference(apache_pkg_absent) != 0)
 
     - name: Apache packages absent
       ansible.builtin.apt:
@@ -335,6 +338,9 @@
       when:
         - apache_pkg_present is defined
         - apache_pkg_present != []
+        - >-
+          (ansible_facts.ansible_local.dpkg.installed is not ansible.builtin.defined) or
+          (apache_pkg_present | ansible.builtin.difference(ansible_facts.ansible_local.dpkg.installed) != 0)
 
     - name: Apache packages present
       ansible.builtin.apt:

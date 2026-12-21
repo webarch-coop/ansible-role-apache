@@ -260,6 +260,14 @@ argument_specs:
         type: dict
         required: false
         description: Internal dictionary for the result from running ps to check init system.
+      apache_security2_configure:
+        type: dict
+        required: false
+        description: Results from running ansible.builtin.stat for /usr/local/src/ModSecurity/configure.
+      apache_security2_git_submodule_status:
+        type: dict
+        required: false
+        description: Results from running ansible.builtin.command with cmd git submodule status.
       apache_security2_latest:
         type: str
         required: false
@@ -268,6 +276,10 @@ argument_specs:
         type: dict
         required: false
         description: Results from running the ansible.builtin.uri module.
+      apache_security2_source:
+        type: dict
+        required: false
+        description: Results from running ansible.builtin.stat for /usr/local/src/ModSecurity.
       apache_security2_version:
         type: str
         required: false

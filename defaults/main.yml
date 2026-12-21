@@ -42,8 +42,8 @@ apache_md_private_keys:
   - secp384r1
 apache_md_renew_window: 33%
 
-# https://docs.tlsref.org/server-side-tls.html
 # Debian Trixie modern config
+# https://docs.tlsref.org/server-side-tls.html
 apache_ssl_cipher_suites:
   - TLSv1.3 TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
 apache_ssl_conf_cmds:
@@ -63,8 +63,9 @@ apache_sury: true
 apache_pkgs:
   - name: bookworm
     pkgs_absent:
-      - apache2-dev
-      - apache2-ssl-dev
+      # Compiling mod_security2 requires dev packages
+      # - apache2-dev
+      # - apache2-ssl-dev
       - libapache2-mod-fcgid
     pkgs_present:
       # - apache2-suexec-custom
@@ -81,8 +82,9 @@ apache_pkgs:
       - lynx
   - name: forky
     pkgs_absent:
-      - apache2-dev
-      - apache2-ssl-dev
+      # Compiling mod_security2 requires dev packages
+      # - apache2-dev
+      # - apache2-ssl-dev
       - libapache2-mod-fcgid
     pkgs_present:
       # - apache2-suexec-custom
@@ -96,8 +98,9 @@ apache_pkgs:
       - lynx
   - name: noble
     pkgs_absent:
-      - apache2-dev
-      - apache2-ssl-dev
+      # Compiling mod_security2 requires dev packages
+      # - apache2-dev
+      # - apache2-ssl-dev
       - libapache2-mod-fcgid
     pkgs_present:
       # - apache2-suexec-custom
@@ -110,8 +113,9 @@ apache_pkgs:
       - lynx
   - name: resolute
     pkgs_absent:
-      - apache2-dev
-      - apache2-ssl-dev
+      # Compiling mod_security2 requires dev packages
+      # - apache2-dev
+      # - apache2-ssl-dev
       - libapache2-mod-fcgid
     pkgs_present:
       # - apache2-suexec-custom
@@ -124,8 +128,9 @@ apache_pkgs:
       - lynx
   - name: trixie
     pkgs_absent:
-      - apache2-dev
-      - apache2-ssl-dev
+      # Compiling mod_security2 requires dev packages
+      # - apache2-dev
+      # - apache2-ssl-dev
       - libapache2-mod-fcgid
     pkgs_present:
       # - apache2-suexec-custom

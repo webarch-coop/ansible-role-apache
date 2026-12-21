@@ -11,6 +11,12 @@
 - name: Install mod_security
   block:
 
+    # Sury doesn't package mod_security and the debian versions are old:
+    # https://packages.debian.org/trixie/libapache2-mod-security2
+    #
+    # So download and compile the latest version from:
+    # https://github.com/owasp-modsecurity/ModSecurity
+
     # - name: Apache mod_security package present
     #   ansible.builtin.apt:
     #     pkg:
@@ -23,6 +29,7 @@
         pkg:
           - apache2-dev
           - apache2-ssl-dev
+          - curl
           - git
           - libcurl4-openssl-dev
           - libjansson-dev
@@ -44,7 +51,7 @@
         - name: Debug apache_security2_releases.json
           ansible.builtin.debug:
             var: apache_security2_releases.json
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}3{% else %}4{% endif %}"
           tags:
             - debug
 
@@ -53,7 +60,7 @@
             msg: >-
               {{ apache_security2_releases.json
               | community.general.json_query('[].name') }}
-            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}3{% else %}4{% endif %}"
           tags:
             - debug
 
@@ -63,7 +70,7 @@
               {{ apache_security2_releases.json
               | community.general.json_query('[].name')
               | ansible.builtin.map('ansible.builtin.regex_replace', '^v') }}
-            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}3{% else %}4{% endif %}"
           tags:
             - debug
 
@@ -76,7 +83,7 @@
               | community.general.json_query('[].name')
               | ansible.builtin.map('ansible.builtin.regex_replace', '^v')
               | community.general.version_sort }}
-            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}3{% else %}4{% endif %}"
           tags:
             - debug
 
@@ -90,7 +97,7 @@
               | ansible.builtin.map('ansible.builtin.regex_replace', '^v')
               | community.general.version_sort
               | ansible.builtin.select('ansible.builtin.regex', '^2[.]') }}
-            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}3{% else %}4{% endif %}"
           tags:
             - debug
 
@@ -106,7 +113,7 @@
         - name: Debug apache_security2_versions
           ansible.builtin.debug:
             var: apache_security2_versions
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}1{% else %}2{% endif %}"
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
           tags:
             - debug
 
@@ -126,6 +133,92 @@
             that:
               - apache_security2_latest is ansible.builtin.version('2.0.0', '>')
             quiet: "{{ 'true' if (ansible_verbosity == 0) else 'false' }}"
+
+        - name: "Source code present for mod_security2 version {{ apache_security2_latest }}"
+          ansible.builtin.git:
+            repo: https://github.com/owasp-modsecurity/ModSecurity.git
+            dest: /usr/local/src/ModSecurity
+            version: "v{{ apache_security2_latest }}"
+            force: true
+            track_submodules: true
+            single_branch: true
+            # depth: 1
+            update: true
+
+        - name: Check source code directory for mod_security2
+          ansible.builtin.stat:
+            path: /usr/local/src/ModSecurity
+          register: apache_security2_source
+
+        - name: Verify submodules when source code is present
+          block:
+
+            - name: Verify that all submodules are properly initialized for mod_security2  # noqa: command-instead-of-module
+              ansible.builtin.command:
+                cmd: git submodule status
+                chdir: /usr/local/src/ModSecurity
+              check_mode: false
+              changed_when: false
+              register: apache_security2_git_submodule_status
+
+            - name: Debug apache_security2_git_submodule_status.stdout_lines
+              ansible.builtin.debug:
+                var: apache_security2_git_submodule_status.stdout_lines
+                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}1{% else %}2{% endif %}"
+              tags:
+                - debug
+
+            - name: Debug apache_security2_git_submodule_status.stdout_lines | ansible.builtin.select('ansible.builtin.regex', '^[ ][a-z0-9]{41}[ ]apache2[/]others[/]libinjection[  ]')
+              ansible.builtin.debug:
+                msg: >-
+                  "{{ (apache_security2_git_submodule_status.stdout_lines
+                  | ansible.builtin.select('ansible.builtin.regex', '^[ ][a-z0-9]{1,64}[ ]apache2[/]others[/]libinjection[  ]'))[0]
+                  | ansible.builtin.trim }}"
+                # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+              tags:
+                - debug
+
+            - name: Check that the libinjection submodule is present
+              ansible.builtin.assert:
+                that:
+                  - >-
+                    (apache_security2_git_submodule_status.stdout_lines
+                    | ansible.builtin.select('ansible.builtin.regex', '^[ ][a-z0-9]{1,64}[ ]apache2[/]others[/]libinjection[ ]'))[0]
+                    | ansible.builtin.trim
+                    is ansible.builtin.regex('[ ]apache2[/]others[/]libinjection[ ]')
+                fail_msg: "The libinjection git submodules appears not to be configured in /usr/local/src/ModSecurity"
+                quiet: "{{ 'true' if (ansible_verbosity == 0) else 'false' }}"
+
+            - name: Run ./autogen.sh for mod_security2
+              ansible.builtin.command:
+                cmd: ./autogen.sh
+                chdir: /usr/local/src/ModSecurity
+                creates: /usr/local/src/ModSecurity/configure
+              changed_when: true
+
+            - name: Stat /usr/local/src/ModSecurity/configure
+              ansible.builtin.stat:
+                path: /usr/local/src/ModSecurity/configure
+              register: apache_security2_configure
+
+            - name: Run ./configure for mod_security2
+              ansible.builtin.command:
+                cmd: ./configure
+                chdir: /usr/local/src/ModSecurity
+              changed_when: true
+              when:
+                - apache_security2_configure.stat is ansible.builtin.defined
+                - apache_security2_configure.stat.exists | ansible.builtin.bool
+
+            - name: Make install mod_security2
+              community.general.make:
+                chdir: /usr/local/src/ModSecurity
+                target: install
+              notify: Restart Apache
+
+          when:
+            - apache_security2_source is ansible.builtin.defined
+            - apache_security2_source.stat.exists | ansible.builtin.bool
 
       when: apache_security2_version == "latest"
 
