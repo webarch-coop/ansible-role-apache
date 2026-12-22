@@ -33,6 +33,7 @@
           - git
           - libcurl4-openssl-dev
           - libjansson-dev
+          - libxml2-dev
         state: present
 
     - name: Find the latest version of mod_security2
